@@ -1,7 +1,15 @@
 """
+==============================================================================
+Asignatura:   Programación IV
+Profesor:     Diego Alberto Ayala Vázquez
+Autora:       Patricia Jaime
+Fecha:        26 de Noviembre de 2026
+==============================================================================
+
 Script independiente de generación masiva de datos históricos (Proyecto 4 - Unidad 4).
 Lee los productos y precios reales de 'productos.csv', genera 1,500,000 de ventas
 simuladas usando NumPy (vectorización) y las exporta a 'ventas.parquet' con Polars.
+
 """
 
 from datetime import datetime, timedelta
@@ -79,7 +87,7 @@ def generar_historico_parquet() -> None:
         "monto_total": pl.Series(montos_totales, dtype=pl.Float64),
     })
 
-    # 5. Exportar a formato columnar comprimido Parquet (Pregunta 21 del cuestionario)
+    # 5. Exportar a formato columnar comprimido Parquet 
     df_historico.write_parquet(VENTAS_PARQUET, compression="snappy")
 
     # 6. Reiniciar ventas.csv únicamente con los 6 encabezados oficiales para el turno actual

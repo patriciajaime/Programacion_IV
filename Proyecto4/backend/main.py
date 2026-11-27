@@ -1,10 +1,21 @@
 """
+==============================================================================
+Asignatura:   Programación IV
+Profesor:     Diego Alberto Ayala Vázquez
+Autora:       Patricia Jaime
+Fecha:        Noviembre de 2026
+==============================================================================
+
 Backend de la Tiendita 24/7: Big Data con Polars, Parquet y Corte de Caja (Proyecto 4).
+
 Integra las 4 unidades de Programación IV:
 - Unidad 1: API REST asíncrona con FastAPI.
 - Unidad 2: Validaciones Pydantic, manejo de excepciones HTTP y control de concurrencia (asyncio.Lock).
 - Unidad 3: Persistencia transaccional en CSV (productos.csv y ventas.csv).
 - Unidad 4: Analítica multi-núcleo con Polars sobre Parquet + CSV y Corte de Caja automático con APScheduler.
+
+==============================================================================
+
 """
 
 import asyncio
@@ -38,18 +49,18 @@ ESQUEMA_VENTAS = {
     "monto_total": pl.Float64,
 }
 
-# Pregunta 8 y 9: Candado asíncrono (asyncio.Lock) para evitar condiciones de carrera
+# Candado asíncrono (asyncio.Lock) para evitar condiciones de carrera
 # (race conditions) cuando dos clientes compran al mismo tiempo o cuando corre el Corte de Caja.
 lock = asyncio.Lock()
 
 
 # ==============================================================================
-# TAREA PROGRAMADA: CORTE DE CAJA AUTOMÁTICO 24/7 (UNIDAD 4 - PREGUNTAS 23 Y 24)
+# TAREA PROGRAMADA: CORTE DE CAJA AUTOMÁTICO 24/7 (UNIDAD 4)
 # ==============================================================================
 
 async def ejecutar_corte_de_caja() -> None:
     """
-    Pregunta 24: Proceso automático en segundo plano que:
+    Proceso automático en segundo plano que:
     1. Lee las ventas recientes acumuladas en ventas.csv (si existen).
     2. Las fusiona físicamente con el histórico en ventas.parquet.
     3. Vacía ventas.csv dejando únicamente los encabezados para el siguiente turno.
@@ -87,7 +98,7 @@ async def ejecutar_corte_de_caja() -> None:
         )
 
 
-# Pregunta 23: Ciclo de vida (lifespan) de FastAPI para arrancar y detener APScheduler
+# Ciclo de vida (lifespan) de FastAPI para arrancar y detener APScheduler
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     scheduler = AsyncIOScheduler()
@@ -100,7 +111,7 @@ async def lifespan(app: FastAPI):
     print(">>> APScheduler detenido correctamente.")
 
 
-# Pregunta 1 y 2: Declaración de la variable principal 'app' de FastAPI
+# Declaración de la variable principal 'app' de FastAPI
 app = FastAPI(
     title="API Tiendita 24/7 — Cumbre & Bosque",
     description="Big Data con Polars, Parquet y Corte de Caja automático con APScheduler.",
@@ -119,7 +130,7 @@ app.add_middleware(
 
 
 # ==============================================================================
-# MODELOS PYDANTIC (UNIDAD 2 - PREGUNTA 7)
+# MODELOS PYDANTIC (UNIDAD 2)
 # ==============================================================================
 
 class ProductoNuevo(BaseModel):
@@ -148,7 +159,7 @@ def leer_productos() -> pl.DataFrame:
 
 def obtener_lazyframe_ventas_totales() -> pl.LazyFrame:
     """
-    Pregunta 22 y 25: Unión virtual (Lazy Evaluation) con Polars.
+    Unión virtual (Lazy Evaluation) con Polars.
     Combina en memoria RAM el histórico masivo (ventas.parquet) con las compras
     del turno actual (ventas.csv) mediante pl.concat(), sin duplicar datos ni
     reescribir el archivo Parquet en cada consulta.
@@ -179,7 +190,7 @@ def calcular_siguiente_id_venta() -> int:
 # ENDPOINTS CRUD DE INVENTARIO Y VENTAS (UNIDADES 1, 2 Y 3)
 # ==============================================================================
 
-# Pregunta 3, 4, 5 y 6: Endpoint GET para consultar el inventario
+# Endpoint GET para consultar el inventario
 @app.get("/productos", response_model=List[Dict[str, Any]], tags=["Inventario"])
 def obtener_productos() -> List[Dict[str, Any]]:
     df_productos = leer_productos()
@@ -209,7 +220,7 @@ async def crear_producto(producto: ProductoNuevo) -> Dict[str, Any]:
         }
 
 
-# Pregunta 9, 10, 11, 12, 20 y 26: Endpoint asíncrono de compra protegido con Lock
+# Endpoint asíncrono de compra protegido con Lock
 @app.post("/productos/{producto_id}", tags=["Ventas"])
 async def comprar_producto(producto_id: int, compra: CompraRequest) -> Dict[str, Any]:
     """
@@ -232,7 +243,7 @@ async def comprar_producto(producto_id: int, compra: CompraRequest) -> Dict[str,
         fila_prod = df_encontrado.to_dicts()[0]
         stock_disponible = int(fila_prod["stock"])
 
-        # Pregunta 11: Si el stock es 0 o menor a la cantidad pedida, rechaza con error 400
+        # Si el stock es 0 o menor a la cantidad pedida, rechaza con error 400
         if stock_disponible < compra.cantidad:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
@@ -248,7 +259,7 @@ async def comprar_producto(producto_id: int, compra: CompraRequest) -> Dict[str,
         )
         df_productos_actualizado.write_csv(PRODUCTOS_CSV)
 
-        # 2. Registrar la nueva venta únicamente en ventas.csv (Pregunta 20 y 26)
+        # 2. Registrar la nueva venta únicamente en ventas.csv
         nuevo_id_venta = calcular_siguiente_id_venta()
         nombre_producto = str(fila_prod["nombre"])
         precio_unitario = float(fila_prod["precio"])
@@ -299,7 +310,7 @@ async def eliminar_producto(producto_id: int) -> Dict[str, str]:
 
 
 # ==============================================================================
-# ENDPOINTS ANALÍTICOS MULTI-NÚCLEO CON POLARS (UNIDAD 4 - PREGUNTAS 19, 22 Y 25)
+# ENDPOINTS ANALÍTICOS MULTI-NÚCLEO CON POLARS (UNIDAD 4)
 # ==============================================================================
 
 @app.get("/api/kpis", tags=["Analítica"])
